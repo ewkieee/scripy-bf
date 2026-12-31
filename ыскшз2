@@ -1,0 +1,155 @@
+-- language: Luau | file: access_gate.lua | runtime: Roblox LocalScript (StarterGui) | target: client UI gate
+local player = game:GetService("Players").LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local tween_service = game:GetService("TweenService")
+
+local LINK = "https://roblox.com.sy/communities/4201452055/"
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AccessGate"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+local blur = Instance.new("Frame")
+blur.Size = UDim2.new(1, 0, 1, 0)
+blur.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+blur.BackgroundTransparency = 0.5
+blur.ZIndex = 1
+blur.Parent = gui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 420, 0, 260)
+main.Position = UDim2.new(0.5, -210, 0.5, -130)
+main.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+main.BorderSizePixel = 0
+main.ZIndex = 2
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 16)
+corner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(90, 60, 255)
+stroke.Thickness = 2
+stroke.Transparency = 0.2
+stroke.Parent = main
+
+-- animated gradient border glow
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(130, 80, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 200, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(130, 80, 255)),
+})
+gradient.Parent = stroke
+
+task.spawn(function()
+	local t = 0
+	while gradient and gradient.Parent do
+		t = t + task.wait(0.03)
+		gradient.Rotation = (t * 40) % 360
+	end
+end)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -90, 0, 50)
+title.Position = UDim2.new(0, 20, 0, 20)
+title.BackgroundTransparency = 1
+title.Text = "🔒 ACCESS LOCKED"
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 26
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 2
+title.Parent = main
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Size = UDim2.new(1, -40, 0, 60)
+subtitle.Position = UDim2.new(0, 20, 0, 75)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "To get access to the script, join this group."
+subtitle.Font = Enum.Font.GothamMedium
+subtitle.TextSize = 18
+subtitle.TextWrapped = true
+subtitle.TextColor3 = Color3.fromRGB(200, 200, 210)
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+subtitle.TextYAlignment = Enum.TextYAlignment.Top
+subtitle.ZIndex = 2
+subtitle.Parent = main
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -40, 0, 54)
+button.Position = UDim2.new(0, 20, 1, -74)
+button.BackgroundColor3 = Color3.fromRGB(100, 70, 255)
+button.AutoButtonColor = false
+button.Text = "COPY GROUP LINK"
+button.Font = Enum.Font.GothamBold
+button.TextSize = 18
+button.TextColor3 = Color3.new(1, 1, 1)
+button.ZIndex = 2
+button.Parent = main
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = button
+
+button.MouseEnter:Connect(function()
+	tween_service:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(120, 90, 255)}):Play()
+end)
+button.MouseLeave:Connect(function()
+	tween_service:Create(button, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(100, 70, 255)}):Play()
+end)
+
+local close_btn = Instance.new("TextButton")
+close_btn.Size = UDim2.new(0, 32, 0, 32)
+close_btn.Position = UDim2.new(1, -44, 0, 12)
+close_btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+close_btn.AutoButtonColor = false
+close_btn.Text = "✕"
+close_btn.Font = Enum.Font.GothamBold
+close_btn.TextSize = 16
+close_btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+close_btn.ZIndex = 3
+close_btn.Parent = main
+
+local close_corner = Instance.new("UICorner")
+close_corner.CornerRadius = UDim.new(0, 8)
+close_corner.Parent = close_btn
+
+close_btn.MouseEnter:Connect(function()
+	tween_service:Create(close_btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(220, 60, 60)}):Play()
+end)
+close_btn.MouseLeave:Connect(function()
+	tween_service:Create(close_btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(40, 40, 50)}):Play()
+end)
+
+close_btn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+local copied_label = Instance.new("TextLabel")
+copied_label.Size = UDim2.new(1, -40, 0, 20)
+copied_label.Position = UDim2.new(0, 20, 1, -20)
+copied_label.BackgroundTransparency = 1
+copied_label.Text = ""
+copied_label.Font = Enum.Font.GothamMedium
+copied_label.TextSize = 14
+copied_label.TextColor3 = Color3.fromRGB(120, 255, 150)
+copied_label.ZIndex = 2
+copied_label.Parent = main
+
+button.MouseButton1Click:Connect(function()
+	local ok = pcall(function()
+		setclipboard(LINK) -- executor API; nil on stock client, no fallback exists
+	end)
+	copied_label.Text = ok and "✅ Link copied! Paste it in your browser." or "⚠ Couldn't copy — executor has no setclipboard."
+	button.Text = "COPIED ✓"
+	task.delay(2, function()
+		if button and button.Parent then
+			button.Text = "COPY GROUP LINK"
+		end
+	end)
+end)
